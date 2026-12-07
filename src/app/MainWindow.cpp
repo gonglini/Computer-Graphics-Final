@@ -1653,10 +1653,23 @@ void MainWindow::setupFrontCamera()
     vtkCamera* cam = m_frontCamRenderer->GetActiveCamera();
     cam->SetViewAngle(m_frontCamViewAngle);
 
+    // Same lights as the main view. A headlight alone lit the road from the camera direction:
+    // the road is almost parallel to the view, so N·L ≈ 0 and it came out nearly black.
+    m_frontCamRenderer->AutomaticLightCreationOff();
+    m_frontCamRenderer->AddLight(m_sunLight);   // shared scene light, kept on the sun by updateSun()
+
+    vtkNew<vtkLight> fill;   // bluish sky light from the side opposite the sun (as in the main view)
+    fill->SetLightTypeToSceneLight();
+    fill->PositionalOff();
+    fill->SetColor(0.72, 0.80, 1.0);
+    fill->SetIntensity(0.45);
+    fill->SetPosition(-m_sunDir[0], -m_sunDir[1], 1.6);
+    fill->SetFocalPoint(0.0, 0.0, 0.0);
+    m_frontCamRenderer->AddLight(fill);
+
     m_frontCamHeadlight = vtkSmartPointer<vtkLight>::New();
     m_frontCamHeadlight->SetLightTypeToHeadlight();
-    m_frontCamHeadlight->SetIntensity(1.0);
-    m_frontCamRenderer->AutomaticLightCreationOff();
+    m_frontCamHeadlight->SetIntensity(0.25);
     m_frontCamRenderer->AddLight(m_frontCamHeadlight);
 
     m_frontCamLabel = makeText(0.03, 0.96, 12, true);
@@ -3126,6 +3139,20 @@ void MainWindow::applyVisualToggles()
     setAtmosphere(m_waterActor, 0.0, atm);
     for (auto& a : m_shadowActors)
         setAtmosphere(a, 0.0, atm);
+    // front camera: same materials and environment light as the main view (its actors were copied
+    // once at start-up, before PBR / ambient were set)
+    if (m_frontCamRenderer)
+    {
+        m_frontCamRenderer->SetUseImageBasedLighting(pbr);
+        m_frontCamRenderer->SetEnvironmentTexture(pbr ? m_iblTexture.GetPointer() : nullptr, true);
+        for (auto& [pid, a] : m_frontCamActors)
+            if (vtkActor* src = m_pidActorManager->getActorByPid(pid))
+            {
+                a->GetProperty()->DeepCopy(src->GetProperty());
+                a->GetProperty()->SetRepresentationToSurface();
+                a->GetProperty()->EdgeVisibilityOff();
+            }
+    }
     for (auto& [pid, a] : m_frontCamActors)
         setAtmosphere(a, World::isVehiclePid(pid) ? 0.0 : 0.12, atm);
 
