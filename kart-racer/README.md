@@ -1,6 +1,8 @@
 # Kart Racer — VTK 아케이드 카트 레이싱
 
-VTK 9.6 + Qt 6로 만든 아케이드 카트 레이싱 데모. LiDAR Drive(컴퓨터 그래픽스 기말과제) 프로젝트의 육면체 메시 · PID 액터 구조(`SceneBuilder`, `PidActorManager`, `RoadModel`)를 그대로 가져와 오리지널 서킷과 카트 물리를 얹었다.
+VTK 9.6 + Qt 6로 만든 아케이드 카트 레이싱 데모. [LiDAR Drive](../lidar-drive)(컴퓨터 그래픽스 기말과제) 프로젝트의 육면체 메시 · PID 액터 구조(`SceneBuilder`, `PidActorManager`, `RoadModel`)를 그대로 가져와 오리지널 서킷과 카트 물리를 얹었다.
+
+<img src="docs/kart.gif" width="440">
 
 ## 기능
 
