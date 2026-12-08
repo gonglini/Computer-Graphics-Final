@@ -70,6 +70,10 @@ KITTI / SemanticKITTI 형식으로 녹화: 점군(`.bin`, `.pcd`), 점별 클래
 
 지도 작성 과정: [docs/slam/fastlio_slam_10s.gif](docs/slam/fastlio_slam_10s.gif)
 
+## 함께 있는 프로젝트: Kart Racer
+
+[`kart-racer/`](kart-racer) 폴더는 이 프로젝트의 육면체 메시 · PID 액터 구조를 가져와 만든 아케이드 카트 레이싱 데모다. 오리지널 서킷, 관성 드리프트와 부스터, AI 카트 3대가 들어 있다. 빌드와 조작법은 [kart-racer/README.md](kart-racer/README.md)를 참고.
+
 ## 조작
 
 | 키 | 동작 |
