@@ -1,6 +1,17 @@
+# Computer Graphics Final
+
+컴퓨터 그래픽스 기말 프로젝트 저장소. 수업 예제 `Autocomputergraphics2026/vtk/drive-vehicle`(PID 육면체 메시, 피킹 하이라이트, 전방 카메라)을 바탕으로 만든 두 프로그램이 들어 있다.
+
+| 프로젝트 | 위치 | 내용 |
+|---|---|---|
+| **LiDAR Drive** (기말과제) | 저장소 루트 | 도시 주행 시뮬레이터: 32채널 LiDAR, 자율주행, 충돌 변형, FAST-LIO SLAM 검증 |
+| **Kart Racer** | [`kart-racer/`](kart-racer) | 같은 메시 · PID 구조로 만든 아케이드 카트 레이싱 데모 |
+
+---
+
 # LiDAR Drive — VTK 자율주행 + 충돌 변형 시뮬레이터
 
-컴퓨터 그래픽스 기말 프로젝트. 수업 예제 `Autocomputergraphics2026/vtk/drive-vehicle`(PID 육면체 메시, 피킹 하이라이트, 전방 카메라)을 분석하고, 같은 구조 위에 도시 · LiDAR · 자율주행 · 충돌 변형을 얹어 확장했다.
+drive-vehicle 예제의 구조를 그대로 유지하고, 그 위에 도시 · LiDAR · 자율주행 · 충돌 변형을 얹어 확장했다.
 
 | 도심 자율주행 + LiDAR | 충돌 변형 |
 |:---:|:---:|
@@ -70,10 +81,6 @@ KITTI / SemanticKITTI 형식으로 녹화: 점군(`.bin`, `.pcd`), 점별 클래
 
 지도 작성 과정: [docs/slam/fastlio_slam_10s.gif](docs/slam/fastlio_slam_10s.gif)
 
-## 함께 있는 프로젝트: Kart Racer
-
-[`kart-racer/`](kart-racer) 폴더는 이 프로젝트의 육면체 메시 · PID 액터 구조를 가져와 만든 아케이드 카트 레이싱 데모다. 오리지널 서킷, 관성 드리프트와 부스터, AI 카트 3대가 들어 있다. 빌드와 조작법은 [kart-racer/README.md](kart-racer/README.md)를 참고.
-
 ## 조작
 
 | 키 | 동작 |
@@ -96,11 +103,13 @@ KITTI / SemanticKITTI 형식으로 녹화: 점군(`.bin`, `.pcd`), 점별 클래
 필요: Visual Studio 2022 Build Tools, Qt 6.10.2 (`msvc2022_64`), VTK 9.6 (Qt 지원으로 빌드)
 
 ```bat
-build.bat      :: C:\dev\lidar-drive-build 에 LidarDrive.exe, autopilot_sim.exe 생성
-run.bat        :: 실행
+build.bat              :: C:\dev\lidar-drive-build 에 LidarDrive.exe, autopilot_sim.exe 생성
+run.bat                :: 실행
+kart-racer\build.bat   :: C:\dev\kart-racer-build 에 KartRacer.exe, kart_sim.exe 생성
+kart-racer\run.bat     :: 카트 레이서 실행
 ```
 
-경로에 한글이 있으면 CMake 재생성이 실패하는 경우가 있어 빌드 폴더를 프로젝트 밖에 둔다.
+두 프로젝트는 각자 따로 빌드한다. 경로에 한글이 있으면 CMake 재생성이 실패하는 경우가 있어 빌드 폴더를 프로젝트 밖에 둔다. Qt · VTK 경로는 각 `build.bat` 위쪽 변수에서 바꿀 수 있다.
 
 ## 구조
 
@@ -122,6 +131,8 @@ src/
     PidActorManager.*   원본 예제 클래스 + transform / 변형률 / PBR 확장
   sim_main.cpp          헤드리스 테스트 (autopilot_sim.exe)
 tools/                  녹화 프레임 확인, FAST-LIO 실행 스크립트
+docs/                   README 그림 · GIF, 시연 영상, SLAM 결과
+kart-racer/             Kart Racer (별도 CMake 프로젝트)
 ```
 
 ## 테스트
@@ -130,3 +141,23 @@ tools/                  녹화 프레임 확인, FAST-LIO 실행 스크립트
 - 도로 기하가 닫히는지, 좌표 변환 왕복 오차
 - 자율주행 4개 속도로 한 바퀴: 충돌 · 차선 이탈 · 신호 위반 0회
 - 차종별 0→100 km/h와 변속, 충돌 변형 · 폐차, 물체 튕김, 도로망 한 바퀴
+
+---
+
+# Kart Racer
+
+LiDAR Drive의 육면체 메시 생성(`SceneBuilder`), PID 액터 관리(`PidActorManager`), 도로 모델(`RoadModel`)을 그대로 가져와 만든 아케이드 카트 레이싱 데모. 자세한 내용은 [kart-racer/README.md](kart-racer/README.md).
+
+- **서킷**: Catmull-Rom 스플라인으로 만든 오리지널 코스(약 2.5 km), 고가 구간 · 다리 · 마을 · 숲. 서킷도 PID별 육면체 메시
+- **카트 물리**: 최고 약 200 km/h, 부스터 약 300 km/h. 드리프트하면 차체는 돌지만 진행 방향은 관성으로 천천히 꺾이고, 드리프트 게이지가 차면 부스터를 얻음. 순간 부스터 · 출발 부스터
+- **레이스**: AI 카트 3대(레이싱 라인 + 드리프트), 랩 · 순위, 고스트
+- **화면**: 부드러운 법선, 하늘 IBL, 톤 매핑, 부스터 불꽃 · 속도선, 미니맵, 전방 카메라, PID 피킹
+
+| 키 | 동작 |
+|---|---|
+| 방향키 / WASD / 숫자 패드 8 4 5 6 | 가속 · 조향 · 브레이크 |
+| 왼쪽 Shift | 드리프트 |
+| 왼쪽 Ctrl | 부스터 |
+| R / C / G | 다시 시작 / 카메라 전환 / 고스트 |
+
+`kart_sim.exe`는 창 없이 레이스를 끝까지 돌려 모든 카트가 완주하는지 확인한다.
